@@ -32,7 +32,7 @@ export function EventRankingTable({ teams }: { teams: EventTeam[] }) {
                 name wraps instead of squeezing the score. */}
             <div className="min-w-0">
               <a
-                className="block text-sm font-semibold leading-snug text-white [overflow-wrap:anywhere] hover:text-cyan-100"
+                className="block text-lg font-semibold leading-snug text-white [overflow-wrap:anywhere] hover:text-cyan-100"
                 href={`#team-${team.teamNumber}`}
               >
                 {team.name ? (
@@ -42,7 +42,7 @@ export function EventRankingTable({ teams }: { teams: EventTeam[] }) {
                 ) : null}
                 {eventTeamLabel(team)}
               </a>
-              <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-sm">
+              <p className="mt-1 flex flex-wrap gap-x-2 gap-y-0.5 text-xs">
                 {team.members.map((member, index) => (
                   <span className="flex gap-2" key={member.id}>
                     {index > 0 ? <span className="text-slate-500">/</span> : null}
