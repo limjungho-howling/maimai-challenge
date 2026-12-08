@@ -7,6 +7,7 @@ import {
 } from "@/app/dashboard/actions";
 import { BookmarkletButton } from "@/components/bookmarklet-button";
 import { RankDropTitleInput } from "@/components/rank-drop-title-input";
+import { isSiteAdmin } from "@/lib/auth/admin";
 import { getDashboardData } from "@/lib/data/dashboard";
 import { formatKstDateTime } from "@/lib/time";
 
@@ -26,7 +27,7 @@ export default async function DashboardPage({ searchParams }: DashboardPageProps
   const appOrigin = getAppOrigin(headerStore);
   const authErrorMessage = getAuthErrorMessage(params?.error);
   const settingsMessage = getSettingsMessage(params?.settings);
-  const isCatalogAdmin = isCatalogBookmarkletAdmin(profile);
+  const isCatalogAdmin = isSiteAdmin(profile);
 
   return (
     <main className="min-h-screen bg-[radial-gradient(circle_at_top_right,#243326,transparent_30rem),linear-gradient(135deg,#080b12,#111827_52%,#141414)] px-4 py-6 text-slate-100 sm:px-6 lg:px-8">
@@ -279,13 +280,4 @@ function getSettingsMessage(
   }
 
   return null;
-}
-
-function isCatalogBookmarkletAdmin(
-  profile: Awaited<ReturnType<typeof getDashboardData>>["profile"],
-): boolean {
-  return (
-    profile?.discordUsername === "howlingsoul" ||
-    profile?.discordUserId === "howlingsoul"
-  );
 }

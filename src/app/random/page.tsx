@@ -48,6 +48,12 @@ export default function RandomPage() {
             </Link>
             <Link
               className="rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
+              href="/event"
+            >
+              이벤트
+            </Link>
+            <Link
+              className="rounded-md px-3 py-2 text-sm text-slate-200 hover:bg-white/10"
               href="/random/draws"
             >
               선곡 기록
