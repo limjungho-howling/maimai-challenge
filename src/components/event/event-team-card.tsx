@@ -1,12 +1,14 @@
 import { EventGoalCell } from "@/components/event/event-goal-cell";
 import { EventMemberName } from "@/components/event/event-header";
 import { EventSongSlotEditor } from "@/components/event/event-song-slot-editor";
+import { EventTeamNameEditor } from "@/components/event/event-team-name-editor";
 import { RandomChartRow } from "@/components/random/random-chart-row";
 import type { EventTeam, EventTeamSong } from "@/lib/data/event";
 import {
   EVENT_GOALS,
   EVENT_MAX_POINTS_PER_SONG,
   EVENT_MAX_POINTS_PER_TEAM,
+  eventTeamLabel,
 } from "@/lib/event/scoring";
 
 export function EventTeamCard({
@@ -19,12 +21,18 @@ export function EventTeamCard({
   return (
     <article
       // No overflow clipping: the admin check popover extends past the card.
-      className="rounded-lg border border-white/10 bg-white/[0.045]"
+      className="min-w-0 rounded-lg border border-white/10 bg-white/[0.045]"
       id={`team-${team.teamNumber}`}
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 p-4">
-        <div className="min-w-0">
-          <h3 className="text-lg font-semibold text-white">{team.teamNumber}팀</h3>
+      <div className="flex items-start justify-between gap-4 border-b border-white/10 p-4">
+        {/* Takes all the width the score leaves, and wraps: names can be long. */}
+        <div className="min-w-0 flex-1">
+          {team.name ? (
+            <p className="font-mono text-xs text-cyan-200">{team.teamNumber}팀</p>
+          ) : null}
+          <h3 className="text-lg font-semibold leading-snug text-white [overflow-wrap:anywhere]">
+            {eventTeamLabel(team)}
+          </h3>
           <p className="mt-1 flex flex-wrap gap-x-2 gap-y-1 text-sm">
             {team.members.map((member, index) => (
               <span className="flex gap-2" key={member.id}>
@@ -33,8 +41,15 @@ export function EventTeamCard({
               </span>
             ))}
           </p>
+          {isAdmin ? (
+            <EventTeamNameEditor
+              name={team.name}
+              teamId={team.id}
+              teamNumber={team.teamNumber}
+            />
+          ) : null}
         </div>
-        <p className="font-mono text-2xl text-cyan-100">
+        <p className="shrink-0 whitespace-nowrap font-mono text-2xl text-cyan-100">
           {team.score}
           <span className="text-sm text-slate-400"> / {EVENT_MAX_POINTS_PER_TEAM}점</span>
         </p>

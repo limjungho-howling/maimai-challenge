@@ -30,6 +30,8 @@ export interface EventTeamSong {
 export interface EventTeam {
   id: string;
   teamNumber: number;
+  /** Custom name set by the admin; null shows as "<number>팀". */
+  name: string | null;
   members: EventMember[];
   /** Always EVENT_SONGS_PER_TEAM long; null is a slot with no song yet. */
   slots: Array<EventTeamSong | null>;
@@ -39,7 +41,7 @@ export interface EventTeam {
 }
 
 export interface EventRows {
-  teams: Array<{ id: string; teamNumber: number }>;
+  teams: Array<{ id: string; teamNumber: number; name: string | null }>;
   members: Array<EventMember & { teamId: string; position: number }>;
   songs: Array<{ id: string; teamId: string; slot: number; chartId: string }>;
   achievements: EventAchievement[];
@@ -101,6 +103,7 @@ export function buildEventTeams(rows: EventRows): EventTeam[] {
     return {
       id: team.id,
       teamNumber: team.teamNumber,
+      name: team.name,
       members,
       slots,
       ...scoreAchievements(teamAchievements),
@@ -123,7 +126,7 @@ export async function getEventData(): Promise<EventData> {
 
   const supabase = createReadClient();
   const [teams, members, songs, achievements] = await Promise.all([
-    supabase.from("event_teams").select("id, team_number"),
+    supabase.from("event_teams").select("id, team_number, name"),
     supabase.from("event_members").select("id, team_id, position, name, nickname"),
     supabase.from("event_team_songs").select("id, team_id, slot, chart_id"),
     supabase
@@ -150,6 +153,7 @@ export async function getEventData(): Promise<EventData> {
       teams: (teams.data ?? []).map((row) => ({
         id: String(row.id),
         teamNumber: Number(row.team_number),
+        name: typeof row.name === "string" && row.name ? row.name : null,
       })),
       members: (members.data ?? []).map((row) => ({
         id: String(row.id),

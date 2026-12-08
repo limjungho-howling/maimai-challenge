@@ -11,10 +11,17 @@ export const EVENT_GOAL_POINTS: Record<EventGoal, number> = {
 export const EVENT_GOAL_LABELS: Record<EventGoal, string> = {
   sss_plus: "SSS+",
   fc_plus: "FC+",
-  fsdx: "FSDX",
+  fsdx: "FDX",
 };
 
 export const EVENT_SONGS_PER_TEAM = 5;
+export const EVENT_TEAM_NAME_MAX_LENGTH = 40;
+
+/** A team without a custom name is shown by its number. */
+export function eventTeamLabel(team: { name: string | null; teamNumber: number }): string {
+  return team.name ?? `${team.teamNumber}팀`;
+}
+
 export const EVENT_MEMBERS_PER_TEAM = 2;
 export const EVENT_MAX_POINTS_PER_MEMBER_SONG = EVENT_GOALS.reduce(
   (sum, goal) => sum + EVENT_GOAL_POINTS[goal],

@@ -119,16 +119,25 @@ export default async function EventRulesPage() {
           ) : (
             <ol className="grid gap-x-6 gap-y-2 sm:grid-cols-2">
               {teams.map((team) => (
-                <li className="flex flex-wrap gap-x-2" key={team.id}>
+                <li className="flex gap-2" key={team.id}>
                   <span className="w-10 shrink-0 font-mono text-cyan-100">
                     {team.teamNumber}팀
                   </span>
-                  {team.members.map((member, index) => (
-                    <span className="flex gap-2" key={member.id}>
-                      {index > 0 ? <span className="text-slate-500">/</span> : null}
-                      <EventMemberName member={member} />
-                    </span>
-                  ))}
+                  <div className="min-w-0 flex-1">
+                    {team.name ? (
+                      <p className="font-medium text-white [overflow-wrap:anywhere]">
+                        {team.name}
+                      </p>
+                    ) : null}
+                    <p className="flex flex-wrap gap-x-2">
+                      {team.members.map((member, index) => (
+                        <span className="flex gap-2" key={member.id}>
+                          {index > 0 ? <span className="text-slate-500">/</span> : null}
+                          <EventMemberName member={member} />
+                        </span>
+                      ))}
+                    </p>
+                  </div>
                 </li>
               ))}
             </ol>

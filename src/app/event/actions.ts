@@ -7,6 +7,7 @@ import { getIsSiteAdmin } from "@/lib/auth/admin-session";
 import {
   EVENT_GOALS,
   EVENT_SONGS_PER_TEAM,
+  EVENT_TEAM_NAME_MAX_LENGTH,
   parseKstDateTimeLocal,
 } from "@/lib/event/scoring";
 import { createSupabaseServiceClient } from "@/lib/supabase/server";
@@ -214,5 +215,49 @@ export async function clearEventSong(input: unknown): Promise<EventActionResult>
   }
 
   revalidatePath("/event");
+  return { ok: true };
+}
+
+const teamNameInputSchema = z.object({
+  teamId: z.uuid(),
+  name: z.string().max(200),
+});
+
+/** Sets a team's display name. A blank name restores the "<number>팀" default. */
+export async function setEventTeamName(input: unknown): Promise<EventActionResult> {
+  if (!(await getIsSiteAdmin())) {
+    return FORBIDDEN;
+  }
+
+  const parsed = teamNameInputSchema.safeParse(input);
+  if (!parsed.success) {
+    return INVALID;
+  }
+
+  const name = parsed.data.name.trim().replace(/\s+/g, " ");
+  // Counted in code points, the same way Postgres char_length does.
+  if ([...name].length > EVENT_TEAM_NAME_MAX_LENGTH) {
+    return {
+      ok: false,
+      message: `팀명은 ${EVENT_TEAM_NAME_MAX_LENGTH}자 이내로 입력해 주세요.`,
+    };
+  }
+
+  const { data, error } = await createSupabaseServiceClient()
+    .from("event_teams")
+    .update({ name: name || null })
+    .eq("id", parsed.data.teamId)
+    .select("id");
+
+  if (error) {
+    console.error(error);
+    return FAILED;
+  }
+  if (!data || data.length === 0) {
+    return { ok: false, message: "팀을 찾을 수 없습니다." };
+  }
+
+  revalidatePath("/event");
+  revalidatePath("/event/rules");
   return { ok: true };
 }

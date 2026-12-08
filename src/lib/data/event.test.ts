@@ -15,8 +15,8 @@ const chart = {
 function rows(overrides: Partial<EventRows> = {}): EventRows {
   return {
     teams: [
-      { id: "team-2", teamNumber: 2 },
-      { id: "team-1", teamNumber: 1 },
+      { id: "team-2", teamNumber: 2, name: "긴 팀명" },
+      { id: "team-1", teamNumber: 1, name: null },
     ],
     members: [
       { id: "m-1b", teamId: "team-1", position: 2, name: "B", nickname: null },
@@ -37,6 +37,7 @@ describe("buildEventTeams", () => {
 
     expect(teams.map((team) => team.teamNumber)).toEqual([1, 2]);
     expect(teams[0].members.map((member) => member.name)).toEqual(["A", "B"]);
+    expect(teams.map((team) => team.name)).toEqual([null, "긴 팀명"]);
   });
 
   it("places a song in its slot and leaves the other four empty", () => {

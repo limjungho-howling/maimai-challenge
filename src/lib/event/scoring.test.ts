@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  eventTeamLabel,
   parseKstDateTimeLocal,
   rankTeams,
   scoreAchievements,
@@ -121,6 +122,13 @@ describe("event ranking", () => {
       [1, 2],
       [3, 2],
     ]);
+  });
+});
+
+describe("team label", () => {
+  it("uses the custom name, or the team number without one", () => {
+    expect(eventTeamLabel({ name: "불꽃", teamNumber: 3 })).toBe("불꽃");
+    expect(eventTeamLabel({ name: null, teamNumber: 3 })).toBe("3팀");
   });
 });
 
